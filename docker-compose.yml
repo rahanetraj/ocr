@@ -1,0 +1,44 @@
+services:
+  backend:
+    build: ./backend
+    container_name: ocr_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - OCR_ENGINE=${OCR_ENGINE:-tesseract}
+      - OCR_FALLBACK_ENGINE=${OCR_FALLBACK_ENGINE:-tesseract}
+      - OCR_LANG=${OCR_LANG:-fra+eng}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-allenai/olmocr-7b-0225-preview}
+      - MAX_UPLOAD_SIZE_MB=${MAX_UPLOAD_SIZE_MB:-20}
+      - CORS_ORIGINS=["http://localhost:3000","http://frontend:3000"]
+      - DEBUG=${DEBUG:-false}
+      - FLAGS_use_onednn=0
+      - FLAGS_enable_pir_api=0
+    volumes:
+      - ./backend:/app
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import httpx; httpx.get('http://localhost:8000/v1/health').raise_for_status()",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  frontend:
+    build: ./frontend
+    container_name: ocr_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

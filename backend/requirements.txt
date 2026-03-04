@@ -1,0 +1,18 @@
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+pydantic>=2.6.0
+pydantic-settings>=2.2.0
+structlog>=24.1.0
+python-multipart>=0.0.9
+httpx>=0.27.0
+opencv-python-headless==4.10.0.84
+Pillow>=10.2.0
+pymupdf>=1.24.0
+pytesseract>=0.3.10
+# paddleocr support (automatic fallback if tesseract missing)
+paddleocr==2.7.3
+paddlepaddle==2.6.2
+numpy==1.26.4
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+anyio>=4.3.0
