@@ -4,17 +4,14 @@ services:
     container_name: ocr_backend
     ports:
       - "8000:8000"
+    env_file:
+      - ./backend/.env
     environment:
-      - OCR_ENGINE=${OCR_ENGINE:-tesseract}
-      - OCR_FALLBACK_ENGINE=${OCR_FALLBACK_ENGINE:-tesseract}
-      - OCR_LANG=${OCR_LANG:-fra+eng}
-      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
-      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-allenai/olmocr-7b-0225-preview}
-      - MAX_UPLOAD_SIZE_MB=${MAX_UPLOAD_SIZE_MB:-20}
-      - CORS_ORIGINS=["http://localhost:3000","http://frontend:3000"]
-      - DEBUG=${DEBUG:-false}
+      # These flags resolve the PaddlePaddle 3.x internal error
       - FLAGS_use_onednn=0
       - FLAGS_enable_pir_api=0
+      # Ensure CORS origins are correct for Docker networking
+      - CORS_ORIGINS=["http://localhost:3000","http://frontend:3000"]
     volumes:
       - ./backend:/app
     restart: unless-stopped
